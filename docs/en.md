@@ -1,6 +1,8 @@
 # Vercel / Netlify
 
-État des déploiements
+Follow the deployments of your **Vercel** projects and **Netlify** sites from Gladys: each project becomes a device showing the status of its latest deployment, a scene can react when a deployment fails or goes live, and a dashboard widget sums it all up.
+
+The integration talks to the Vercel and Netlify cloud APIs: Gladys needs internet access. It works worldwide.
 
 ## Installation
 
@@ -10,11 +12,46 @@
 
 ## Configuration
 
-Open the **Configuration** tab of the integration and fill in the requested fields. Each field is explained on the screen. Save: the integration connects and shows its status.
+Fill in at least one of the two tokens; leave the other one empty to ignore that platform.
 
-## Usage
+- **Vercel access token**: on Vercel, open [Account settings → Tokens](https://vercel.com/account/tokens) and create a token. Its scope must include the account or team to follow.
+- **Vercel team ID** (optional): for a team account, paste the team ID (`team_...`, in the team's **Settings → General**). Empty: your personal account.
+- **Netlify access token**: on Netlify, open [User settings → Applications → Personal access tokens](https://app.netlify.com/user/applications#personal-access-tokens) and create a token.
+- **Refresh interval**: how often the deployments are read, in seconds (300 by default, one minute minimum).
 
-The devices found by the integration show up in Gladys. You can add them to your dashboards and use them in your scenes.
+Save, then click **Test the connection**: the message tells how many projects each platform returned, or why it failed (token refused, platform unreachable). The connection status of the integration reports the same.
+
+The tokens are stored by Gladys and only sent to the API of their platform; they never appear in the logs.
+
+## Devices
+
+Open the **Discovery** tab: every Vercel project and Netlify site (100 per platform at most) is listed as `Vercel – <project>` or `Netlify – <site>`. Add the ones you want to follow. Each device has two features:
+
+| Feature           | Content                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------- |
+| Deployment status | Status of the latest deployment: `queued`, `building`, `ready`, `error` or `canceled` |
+| Build duration    | Build time of the latest finished deployment, in seconds                              |
+
+The latest deployment is the most recent one, production or preview. A renamed project stays the same device.
+
+## Scenes and dashboards
+
+### Scene triggers
+
+- **Deployment status changed**: a project has a new deployment, or its latest deployment changed status. Filter by project, platform, new status (e.g. only `error`) and environment (production, preview). Variables available in the scene: project name, platform, new and previous status, environment, deployment URL, Git branch, commit message and deployment ID. Example: _when a production deployment fails, send me a message with the commit message_.
+- **Platform unreachable**: Vercel or Netlify stopped answering, or refused the token (expired, revoked). Filter by platform. Variables: platform, token refused (yes/no), error. It fires once per outage, and only for a platform that answered before.
+
+The statuses read when the integration starts are the reference: a restart fires no trigger.
+
+### Scene actions
+
+- **Refresh the deployments**: reads both platforms now. Outputs: number of projects, ready, in progress and failed.
+- **Get the deployment status**: latest deployment of a chosen project, as read at the last refresh. Outputs: status, online (yes/no), environment, URL, branch, commit message, creation date.
+- **Start a deployment**: starts a new production deployment of a chosen project — a redeploy of the latest production deployment on Vercel, a new build on Netlify. Output: the ID of the new deployment. The token needs write access.
+
+### Dashboard widget
+
+The **Deployments** widget shows the number of projects ready, in progress and failed, the list of the projects with the status and branch of their latest deployment (failures first, ten projects at most) and a **Refresh** button. Its **Platform** setting keeps only Vercel or only Netlify.
 
 ## Help
 

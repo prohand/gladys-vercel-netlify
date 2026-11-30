@@ -1,8 +1,6 @@
 # Vercel / Netlify
 
-État des déploiements
-
-_Intégration Vercel / Netlify pour Gladys Assistant._
+Follow the deployments of your Vercel projects and Netlify sites in Gladys: one device per project with the status of its latest deployment, scene triggers when a deployment fails or goes live, scene actions to refresh or start a deployment, and a dashboard widget.
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 
