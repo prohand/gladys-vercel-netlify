@@ -1,21 +1,58 @@
 # Vercel / Netlify
 
-Integración de Vercel / Netlify para Gladys Assistant.
+Siga los despliegues de sus proyectos **Vercel** y de sus sitios **Netlify** desde Gladys: cada proyecto se convierte en un dispositivo que muestra el estado de su último despliegue, una escena puede reaccionar cuando un despliegue falla o se publica, y un widget del panel lo resume todo.
+
+La integración usa las API en la nube de Vercel y Netlify: Gladys necesita acceso a internet. Funciona en todo el mundo.
 
 ## Instalación
 
 1. En Gladys, abra **Integraciones** y luego la tienda de integraciones externas.
 2. Busque **Vercel / Netlify** y haga clic en **Instalar**.
-3. Espere a que el contenedor arranque: la integración aparece en la lista.
+3. Espere a que arranque el contenedor: la integración aparece en la lista.
 
 ## Configuración
 
-Abra la pestaña **Configuración** de la integración y rellene los campos solicitados. Cada campo se explica directamente en la pantalla. Guarde: la integración se conecta y muestra su estado.
+Rellene al menos uno de los dos tokens; deje el otro vacío para ignorar esa plataforma.
 
-## Uso
+- **Token de acceso de Vercel**: en Vercel, abra [Account settings → Tokens](https://vercel.com/account/tokens) y cree un token. Su alcance debe incluir la cuenta o el equipo que quiere seguir.
+- **ID de equipo de Vercel** (opcional): para una cuenta de equipo, pegue el ID del equipo (`team_...`, en **Settings → General** del equipo). Vacío: su cuenta personal.
+- **Token de acceso de Netlify**: en Netlify, abra [User settings → Applications → Personal access tokens](https://app.netlify.com/user/applications#personal-access-tokens) y cree un token.
+- **Intervalo de actualización**: frecuencia de lectura de los despliegues, en segundos (300 por defecto, un minuto como mínimo).
 
-Los dispositivos encontrados por la integración aparecen en Gladys. Puede añadirlos a sus paneles y usarlos en sus escenas.
+Guarde y haga clic en **Probar la conexión**: el mensaje indica cuántos proyectos devolvió cada plataforma, o por qué falló (token rechazado, plataforma inaccesible). El estado de conexión de la integración indica lo mismo.
+
+Gladys guarda los tokens y solo los envía a la API de su plataforma; nunca aparecen en los registros.
+
+## Dispositivos
+
+Abra la pestaña **Descubrimiento**: cada proyecto de Vercel y cada sitio de Netlify (100 por plataforma como máximo) aparece como `Vercel – <proyecto>` o `Netlify – <sitio>`. Añada los que quiera seguir. Cada dispositivo tiene dos funciones:
+
+| Función           | Contenido                                                                         |
+| ----------------- | --------------------------------------------------------------------------------- |
+| Deployment status | Estado del último despliegue: `queued`, `building`, `ready`, `error` o `canceled` |
+| Build duration    | Duración de compilación del último despliegue terminado, en segundos              |
+
+El último despliegue es el más reciente, de producción o de vista previa. Un proyecto renombrado sigue siendo el mismo dispositivo.
+
+## Escenas y paneles
+
+### Disparadores de escena
+
+- **Estado del despliegue cambiado**: un proyecto tiene un nuevo despliegue, o su último despliegue cambió de estado. Filtros: proyecto, plataforma, nuevo estado (por ejemplo solo `error`) y entorno (producción, vista previa). Variables disponibles en la escena: nombre del proyecto, plataforma, estado nuevo y anterior, entorno, URL del despliegue, rama Git, mensaje del commit e ID del despliegue. Ejemplo: _cuando falle un despliegue de producción, enviarme un mensaje con el mensaje del commit_.
+- **Plataforma inaccesible**: Vercel o Netlify dejó de responder, o rechazó el token (caducado, revocado). Filtro: plataforma. Variables: plataforma, token rechazado (sí/no), error. Se dispara una vez por caída, y solo para una plataforma que ya había respondido.
+
+Los estados leídos al arrancar la integración sirven de referencia: un reinicio no dispara nada.
+
+### Acciones de escena
+
+- **Actualizar los despliegues**: lee ambas plataformas ahora. Salidas: número de proyectos, listos, en curso y fallidos.
+- **Leer el estado del despliegue**: último despliegue de un proyecto elegido, tal como se leyó en la última actualización. Salidas: estado, en línea (sí/no), entorno, URL, rama, mensaje del commit, fecha de creación.
+- **Iniciar un despliegue**: inicia un nuevo despliegue de producción de un proyecto elegido — un redespliegue del último despliegue de producción en Vercel, un nuevo build en Netlify. Salida: el ID del nuevo despliegue. El token necesita permisos de escritura.
+
+### Widget del panel
+
+El widget **Despliegues** muestra el número de proyectos listos, en curso y fallidos, la lista de los proyectos con el estado y la rama de su último despliegue (fallos primero, diez proyectos como máximo) y un botón **Actualizar**. Su ajuste **Plataforma** permite mostrar solo Vercel o solo Netlify.
 
 ## Ayuda
 
-¿Una pregunta o un problema? Pregunte en el [foro de la comunidad Gladys](https://community.gladysassistant.com) o abra un issue en el [repositorio de GitHub](https://github.com/prohand/gladys-vercel-netlify/issues).
+¿Una pregunta o un problema? Pregunte en el [foro de la comunidad Gladys](https://community.gladysassistant.com) o abra una issue en el [repositorio de GitHub](https://github.com/prohand/gladys-vercel-netlify/issues).

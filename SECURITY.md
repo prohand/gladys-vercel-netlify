@@ -19,6 +19,10 @@ Include, when you can:
 - what an attacker can do, and the steps to reproduce it;
 - the log lines that help (remove tokens, passwords and addresses first).
 
+If you think one of your Vercel or Netlify access tokens leaked, revoke it right
+away on the platform (Vercel: Account settings → Tokens; Netlify: User settings →
+Applications), then paste a new one in the integration configuration.
+
 The fix ships as a new version of the integration, and the advisory is published
 once users can update.
 
